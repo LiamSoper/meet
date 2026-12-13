@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book time with Liam Soper</title>
+<meta name="claude:search" content="Booking page for a video chat, phone call or coffee: pick a meeting type, a day on a month calendar and a time, then send a request in one click. Dark scheduling-app look with a light mode and a 12 or 24 hour clock switch.">
+<meta name="description" content="Pick a time for a video chat, phone call or coffee with Liam Soper in Boston.">
+<meta property="og:title" content="Book time with Liam Soper">
+<meta property="og:description" content="Pick a time for a video chat, phone call or coffee.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://liamsoper.com/assets/og.jpg">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>try{if(localStorage.getItem("meet-mode")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE   a product, not a page: calm, fast, confident
+   IDEA    a well-made scheduling app: details, month, times, side by side
+   PICTURE the picker itself: a month grid with open days lit, a column of time chips
+   COLOUR  near-black with grey cards and white selections; blue = instant, orange = Liam confirms
+   TYPE    Inter 800 for headings, Inter for the rest
+   LAYOUT  laptop: three columns in one card; phone: one stacked column */
+:root{color-scheme:dark;--bg:#0b0b0c;--card:#141416;--ink:#f4f4f5;--mut:#a1a1aa;--line:#27272a;--line2:#3f3f46;--sur:#1c1c1f;--hi:#ffffff;--onhi:#0b0b0c;--open:#26262a;--blue:#8ab4ff;--blue2:#16233d;--orange:#ffb066;--orange2:#33220f;--shadow:0 0 0 1px rgb(255 255 255/.02),0 30px 60px -30px rgb(0 0 0/.8)}
+:root.light{color-scheme:light;--bg:#f4f4f5;--card:#ffffff;--ink:#0b0b0c;--mut:#5f5f69;--line:#e4e4e7;--line2:#d4d4d8;--sur:#f4f4f5;--hi:#0b0b0c;--onhi:#ffffff;--open:#ececef;--blue:#0a5cff;--blue2:#e9f0ff;--orange:#a24a06;--orange2:#fdf0e3;--shadow:0 1px 2px rgb(0 0 0/.04),0 30px 60px -30px rgb(0 0 0/.25)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+svg{flex:none}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(16px,3vw)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
+.home{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700}
+.home img{width:32px;height:32px}
+.icn{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center}
+.icn svg{width:18px;height:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;margin-top:clamp(8px,4vh,40px)}
+@media(min-width:880px){.card{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.left{border-right:1px solid var(--line)}}
+@media(max-width:879px){.left{border-bottom:1px solid var(--line)}}
+.left,.right{padding:clamp(20px,2.6vw,28px)}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.who img{width:48px;height:48px;border-radius:24px;object-fit:cover}
+.who b{display:block;color:var(--mut);font-weight:600;font-size:14px}
+.who a{color:var(--mut);font-size:13px;text-decoration:none}
+.who a:hover{color:var(--ink)}
+h1{font-weight:800;font-size:clamp(24px,2.6vw,28px);line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
+.intro{margin:0;color:var(--mut)}
+.lab{font-size:13px;font-weight:600;color:var(--mut);margin:22px 0 10px}
+.types{display:grid;gap:8px}
+.ty{position:relative;display:grid;gap:3px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sur);transition:border-color .15s}
+.ty:hover{border-color:var(--line2)}
+.ty[aria-pressed=true]{border-color:var(--hi);box-shadow:inset 0 0 0 1px var(--hi)}
+.ty b{font-size:15px;font-weight:700}
+.ty .bl{color:var(--mut);font-size:13px;display:flex;align-items:center;gap:6px}
+.badge{justify-self:start;margin-top:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;display:inline-flex;gap:5px;align-items:center}
+.badge svg{width:12px;height:12px}
+.badge.auto{color:var(--blue);background:var(--blue2)}
+.badge.appr{color:var(--orange);background:var(--orange2)}
+.chosen{margin-top:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);display:grid;gap:6px;font-size:14px}
+.chosen div{display:flex;gap:8px;align-items:center}
+.chosen svg{width:16px;height:16px;color:var(--mut)}
+.pick{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.pick{grid-template-columns:minmax(0,1fr) 230px}.times{border-left:1px solid var(--line);padding-left:24px}}
+.mhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mhd b{font-size:17px;font-weight:700}
+.mhd b span{color:var(--mut);font-weight:500}
+.nav{display:flex;gap:6px}
+.nb{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:none;display:grid;place-items:center;color:var(--ink)}
+.nb:disabled{opacity:.3;cursor:default}
+.nb svg{width:16px;height:16px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.wd{font-size:12px;color:var(--mut);font-weight:600;padding:4px 0;text-transform:uppercase}
+.dd{aspect-ratio:1;width:100%;max-width:64px;border:0;border-radius:10px;background:none;font-weight:500;color:var(--mut);position:relative;font-variant-numeric:tabular-nums;justify-self:center;transition:background .12s}
+.dd:disabled{cursor:default;opacity:.45}
+.dd.open{background:var(--open);color:var(--ink);font-weight:700}
+.dd.open:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+.dd[aria-pressed=true]{background:var(--hi);color:var(--onhi)}
+.dd.today::after{content:"";position:absolute;left:50%;bottom:7px;width:4px;height:4px;margin-left:-2px;border-radius:2px;background:currentColor}
+.th{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.th h3{font-size:15px;margin:0;font-weight:700}
+.th h3 span{color:var(--mut);font-weight:500}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:2px}
+.seg button{border:0;background:none;color:var(--mut);font-size:12px;font-weight:600;padding:5px 9px;border-radius:7px;min-height:30px}
+.seg button[aria-pressed=true]{background:var(--open);color:var(--ink)}
+.tl{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+@media(min-width:1100px){.tl{grid-template-columns:minmax(0,1fr);max-height:420px;overflow-y:auto;padding-right:4px}}
+.tm{min-height:44px;border:1px solid var(--line2);border-radius:10px;background:none;color:var(--ink);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:8px;transition:border-color .12s,background .12s}
+.tm::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.tm:hover{border-color:var(--hi)}
+.empty{padding:16px;border-radius:12px;background:var(--sur);color:var(--mut);margin:0}
+.empty a{color:var(--ink)}
+.back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--mut);font-weight:600;min-height:40px;padding:0;margin:-6px 0 8px}
+.back:hover{color:var(--ink)}
+.back svg{width:16px;height:16px}
+h2{font-size:20px;line-height:1.2;margin:0 0 16px;font-weight:800;letter-spacing:-.01em}
+form{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){form{grid-template-columns:repeat(2,minmax(0,1fr))}.full{grid-column:1/-1}}
+label{font-weight:600;font-size:14px;display:grid;gap:6px}
+input,textarea{font-size:16px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);width:100%}
+input:focus,textarea:focus{border-color:var(--hi);outline:none}
+textarea{min-height:100px;resize:vertical}
+.go{min-height:48px;border:0;border-radius:999px;background:var(--hi);color:var(--onhi);font-weight:700;font-size:16px}
+.go:disabled{opacity:.6;cursor:wait}
+.err{color:var(--orange);font-weight:600;font-size:14px;margin:0}
+.hint{color:var(--mut);font-size:13px;margin:0}
+.done,.after{border:1px solid var(--line);border-radius:14px;padding:22px;background:var(--sur)}
+.done .ck{width:44px;height:44px;border-radius:22px;background:var(--hi);color:var(--onhi);display:grid;place-items:center;margin-bottom:12px}
+.done .ck svg{width:22px;height:22px}
+.done h3,.after h3{margin:0 0 6px;font-size:19px}
+.done p,.after p{margin:0 0 12px;color:var(--mut)}
+.sends{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:12px}
+.sb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-weight:700;text-decoration:none}
+.sb.pri{background:var(--hi);border-color:var(--hi);color:var(--onhi)}
+.sb svg{width:16px;height:16px}
+.after details{font-size:13px;color:var(--mut)}
+.after summary{cursor:pointer;min-height:32px;padding-top:6px}
+.after pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);padding:12px;border-radius:8px;font:12px/1.5 ui-monospace,Menlo,monospace;margin:8px 0 10px;color:var(--ink)}
+.btn2{min-height:42px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;background:none;color:var(--ink);font-weight:600}
+.sk{background:linear-gradient(90deg,var(--sur) 25%,var(--open) 50%,var(--sur) 75%);background-size:200% 100%;animation:sh 1.3s ease-in-out infinite;border-radius:12px}
+.skc{height:84px}.skt{height:22px;width:40%;margin-bottom:16px}
+.skg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.skd{aspect-ratio:1;max-width:64px;border-radius:10px}
+@keyframes sh{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+footer{padding:20px 0 40px;color:var(--mut);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+footer a{color:var(--mut)}
+.note{font-size:13px;color:var(--orange);margin:0 0 12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="home" href="../"><img src="../assets/favicon.svg" alt="" width="32" height="32">Liam Soper</a><button class="icn" id="theme" type="button" aria-label="Switch theme"></button></div>
+
+<main class="card">
+  <aside class="left">
+    <div class="who"><img src="../assets/img/liam-avatar.jpg" alt="Liam Soper" width="48" height="48"><div><b id="name">Liam Soper</b><a id="li" href="https://www.linkedin.com/in/liam-soper/" rel="noopener">LinkedIn</a></div></div>
+    <h1>Book time with Liam</h1>
+    <p class="intro" id="intro">Happy to talk product, startups and AI.</p>
+    <p class="lab" id="typelab">Meeting type</p>
+    <div class="types" id="types" role="group" aria-labelledby="typelab"><div class="sk skc"></div><div class="sk skc"></div><div class="sk skc"></div></div>
+    <div class="chosen" id="chosen" hidden></div>
+  </aside>
+
+  <section class="right">
+    <p class="note" id="note" hidden></p>
+    <div id="pickview">
+      <div class="pick">
+        <div id="cal"><div class="sk skt"></div><div class="skg"><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div><div class="sk skd"></div></div></div>
+        <div class="times" id="times" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div id="formview" hidden>
+      <button class="back" id="back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Change time</button>
+      <h2 id="dethead">Your details</h2>
+      <form id="f" novalidate>
+        <label>Your name<input id="fn" name="fn" autocomplete="name" required></label>
+        <label>Your email<input id="fe" name="fe" type="email" autocomplete="email" required></label>
+        <label id="phw" hidden>Your phone number<input id="fp" name="fp" type="tel" autocomplete="tel"></label>
+        <label id="cow">Company or role<input id="fc" name="fc" autocomplete="organization" required></label>
+        <label class="hp" aria-hidden="true">Website<input id="fw" name="website" tabindex="-1" autocomplete="off"></label>
+        <label class="full">What would you like to cover?<textarea id="ft" name="ft" required placeholder="A line or two on what you want to get out of the chat"></textarea></label>
+        <p class="err full" id="err" hidden></p>
+        <button class="go full" id="go" type="submit">Request this time</button>
+        <p class="hint full" id="how"></p>
+      </form>
+      <div class="done" id="done" hidden>
+        <div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h3>Request sent</h3>
+        <p id="donemsg"></p>
+        <button class="btn2" id="again" type="button">Book another time</button>
+      </div>
+      <div class="after" id="after" hidden>
+        <h3 id="afterh">That didn't go through. Send it by email instead</h3>
+        <p>Pick your email. It opens a ready-to-send message to Liam with everything filled in.</p>
+        <div class="sends" id="sends"></div>
+        <button class="btn2" id="edit" type="button" style="margin-bottom:10px">Edit details</button>
+        <details><summary>Use a different email, or copy it instead</summary>
+          <p style="margin:8px 0 0">Send this to <b id="addr"></b>:</p>
+          <pre id="msg"></pre>
+          <button class="btn2" id="copy" type="button">Copy request</button>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><span id="upd"></span><span>Times disappear once they're taken. <a href="../">liamsoper.com</a></span></footer>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const TI = {sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>', moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>'};
+/* theme: dark by default; light only if this visitor picks it */
+const root = document.documentElement;
+const cur = () => root.classList.contains('light') ? 'light' : 'dark';
+const drawTheme = () => { const c = cur(); $('theme').innerHTML = c === 'dark' ? TI.sun : TI.moon; $('theme').setAttribute('aria-label', c === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); };
+$('theme').addEventListener('click', () => { root.classList.toggle('light'); try { localStorage.setItem('meet-mode', cur()); } catch (e) {} drawTheme(); });
+drawTheme();
+
+function boot(D) {
+const ET = 'America/New_York';
+const vtz = Intl.DateTimeFormat().resolvedOptions().timeZone || ET;
+const same = vtz === ET;
+let h24 = false; try { h24 = localStorage.getItem('meet-h24') === '1'; } catch (e) {}
+const S = {link: 'networking', type: null, month: null, day: null, slot: null};
+const NOTICE_MS = 2 * 3600e3;
+
+const fmt = (iso, opts, tz) => new Intl.DateTimeFormat('en-US', {timeZone: tz || vtz, ...opts}).format(new Date(iso));
+const tfmt = iso => fmt(iso, {hour: 'numeric', minute: '2-digit', hourCycle: h24 ? 'h23' : 'h12'}).toLowerCase().replace(' ', '');
+const dayKey = iso => {
+  const p = new Intl.DateTimeFormat('en-CA', {timeZone: vtz, year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date(iso));
+  const g = t => p.find(x => x.type === t).value;
+  return `${g('year')}-${g('month')}-${g('day')}`;
+};
+const tzName = tz => (new Intl.DateTimeFormat('en-US', {timeZone: tz, timeZoneName: 'short'}).formatToParts(new Date()).find(x => x.type === 'timeZoneName') || {}).value || tz;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I = {
+  clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
+};
+
+$('name').textContent = D.profile.name;
+if (/^https:\/\//.test(D.profile.linkedin)) $('li').href = D.profile.linkedin;
+$('upd').textContent = `${same ? 'Eastern Time (Boston).' : `Showing your time zone (${tzName(vtz)}). Liam is in Boston.`} Open times updated ${fmt(D.generated_at, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})}.`;
+$('addr').textContent = D.request_email;
+
+const SEND_URL = 'https://script.google.com/macros/s/AKfycbz0mb8IHbjmk5zIaDjLPmQd0djb_59rYbc4WEE_QRV_tpYzNT7A6pcyB12NzG4oSjUt/exec';
+function showDone(t) {
+  const em = $('fe').value.trim();
+  $('donemsg').textContent = t.confirm === 'auto'
+    ? `${whenText(S.slot)}. If the time is still free, a calendar invite will reach ${em} within the hour.`
+    : `${whenText(S.slot)}. Liam confirms these himself, usually the same day, and the invite will go to ${em}.`;
+  $('f').hidden = true; $('back').hidden = true; $('after').hidden = true; $('done').hidden = false; $('dethead').hidden = true;
+  $('done').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+}
+const types = () => Object.entries(D.types).filter(([, t]) => t.link === S.link);
+const todayKey = dayKey(new Date().toISOString());
+
+function grouped() {
+  const out = new Map();
+  for (const d of (D.slots[S.type] || [])) for (const s of d.slots) {
+    if (new Date(s).getTime() < Date.now() + NOTICE_MS) continue; /* at least 2 hours' notice */
+    const k = dayKey(s); if (!out.has(k)) out.set(k, []); out.get(k).push(s);
+  }
+  return out;
+}
+
+function whenText(s) {
+  const et = `${fmt(s, {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'}, ET)}, ${fmt(s, {hour: 'numeric', minute: '2-digit'}, ET)} ET`;
+  return same ? et : `${et} (${fmt(s, {hour: 'numeric', minute: '2-digit'})} ${tzName(vtz)} your time)`;
+}
+
+function renderTypes() {
+  const ts = types();
+  $('typelab').textContent = ts.length > 1 ? 'Meeting type' : 'Meeting';
+  $('types').innerHTML = ts.map(([k, t]) => `<button type="button" class="ty" data-k="${esc(k)}" aria-pressed="${S.type === k}">
+    <b>${esc(t.label)}</b><span class="bl">${I.clock}${esc(t.blurb)}</span>
+    <span class="badge ${t.confirm === 'auto' ? 'auto' : 'appr'}">${t.confirm === 'auto' ? I.bolt + 'Instant request' : I.hand + 'Liam confirms'}</span></button>`).join('');
+  const c = $('chosen');
+  if (S.slot) {
+    const t = D.types[S.type];
+    c.hidden = false;
+    c.innerHTML = `<div>${I.cal}<b>${esc(fmt(S.slot, {weekday: 'long', month: 'long', day: 'numeric'}))}</b></div>
+      <div>${I.clock.replace('width="14" height="14"', '')}${esc(tfmt(S.slot))} to ${esc(tfmt(new Date(new Date(S.slot).getTime() + t.minutes * 6e4).toISOString()))}, ${esc(t.label.toLowerCase())}</div>
+      <div>${I.globe}${esc(same ? 'Eastern Time' : tzName(vtz))}</div>`;
+  } else c.hidden = true;
+}
+
+function renderCal() {
+  const g = grouped();
+  if (!S.type) { $('cal').innerHTML = '<p class="empty">Choose a meeting type to see open times.</p>'; $('times').innerHTML = ''; return; }
+  if (!g.size) { $('cal').innerHTML = `<p class="empty">Nothing open for this in the next three weeks. Email Liam at ${esc(D.request_email)} and he'll find a time.</p>`; $('times').innerHTML = ''; return; }
+  const keys = [...g.keys()].sort();
+  const months = [...new Set(keys.map(k => k.slice(0, 7)))];
+  if (!S.day || !g.has(S.day)) S.day = keys[0];
+  if (!S.month || !months.includes(S.month)) S.month = S.day.slice(0, 7);
+  const [y, m] = S.month.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  const nd = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const mi = months.indexOf(S.month);
+  const mname = new Intl.DateTimeFormat('en-US', {month: 'long', timeZone: 'UTC'}).format(new Date(Date.UTC(y, m - 1, 1)));
+  const cells = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<span class="wd" aria-hidden="true">${d}</span>`);
+  for (let i = 0; i < first; i++) cells.push('<span></span>');
+  for (let d = 1; d <= nd; d++) {
+    const k = `${S.month}-${String(d).padStart(2, '0')}`;
+    const open = g.has(k);
+    const lbl = new Intl.DateTimeFormat('en-US', {weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC'}).format(new Date(Date.UTC(y, m - 1, d)));
+    cells.push(`<button type="button" class="dd${open ? ' open' : ''}${k === todayKey ? ' today' : ''}" data-d="${k}" ${open ? `aria-pressed="${S.day === k}"` : 'disabled'} aria-label="${esc(lbl)}${open ? `, ${g.get(k).length} open` : ', no times'}">${d}</button>`);
+  }
+  $('cal').innerHTML = `<div class="mhd"><b>${esc(mname)} <span>${y}</span></b><div class="nav">
+    <button type="button" class="nb" data-m="-1" ${mi <= 0 ? 'disabled' : ''} aria-label="Previous month">${I.l}</button>
+    <button type="button" class="nb" data-m="1" ${mi >= months.length - 1 ? 'disabled' : ''} aria-label="Next month">${I.r}</button></div></div>
+    <div class="grid">${cells.join('')}</div>`;
+  const sel = g.get(S.day);
+  const head = `<div class="th"><h3>${esc(fmt(sel[0], {weekday: 'short'}))} <span>${esc(fmt(sel[0], {day: 'numeric'}))}</span></h3>
+    <div class="seg" role="group" aria-label="Clock"><button type="button" data-h="12" aria-pressed="${!h24}">12h</button><button type="button" data-h="24" aria-pressed="${h24}">24h</button></div></div>`;
+  $('times').innerHTML = S.day.slice(0, 7) === S.month
+    ? `${head}<div class="tl" role="group" aria-label="Times">${sel.map(s => `<button type="button" class="tm" data-s="${esc(s)}">${esc(tfmt(s))}</button>`).join('')}</div>`
+    : '<p class="empty">Pick a highlighted day.</p>';
+}
+
+function renderView() {
+  const form = !!S.slot;
+  $('pickview').hidden = form; $('formview').hidden = !form;
+  $('phw').hidden = S.type !== 'phone';
+  $('cow').classList.toggle('full', S.type !== 'phone');
+  if (!form) return;
+  const t = D.types[S.type];
+  $('how').textContent = t.confirm === 'auto'
+    ? 'Goes straight to Liam. If the time is still free, your invite arrives within the hour.'
+    : 'Goes straight to Liam. He confirms these himself, usually the same day, and sends the invite.';
+}
+
+function render() { renderTypes(); renderCal(); renderView(); }
+
+function route() {
+  S.link = location.hash === '#recruiter' ? 'recruiter' : 'networking';
+  const ts = types();
+  S.type = ts.length ? ts[0][0] : null; S.month = null; S.day = null; S.slot = null;
+  $('after').hidden = true; $('done').hidden = true; $('f').hidden = false; $('back').hidden = false;
+  render();
+}
+const reset = () => { $('after').hidden = true; $('done').hidden = true; $('f').hidden = false; $('back').hidden = false; };
+
+$('types').addEventListener('click', e => {
+  const b = e.target.closest('.ty'); if (!b) return;
+  S.type = b.dataset.k; S.month = null; S.day = null; S.slot = null; reset(); render();
+});
+$('cal').addEventListener('click', e => {
+  const d = e.target.closest('.dd'), n = e.target.closest('.nb');
+  if (n && !n.disabled) {
+    const keys = [...grouped().keys()].sort();
+    const months = [...new Set(keys.map(k => k.slice(0, 7)))];
+    S.month = months[months.indexOf(S.month) + Number(n.dataset.m)];
+    const inM = keys.find(k => k.startsWith(S.month)); if (inM) S.day = inM;
+    renderCal();
+  }
+  if (d && !d.disabled) {
+    S.day = d.dataset.d; renderCal();
+    if (innerWidth < 1100) $('times').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  }
+});
+$('times').addEventListener('click', e => {
+  const h = e.target.closest('[data-h]');
+  if (h) { h24 = h.dataset.h === '24'; try { localStorage.setItem('meet-h24', h24 ? '1' : '0'); } catch (x) {} renderCal(); return; }
+  const m = e.target.closest('.tm'); if (!m) return;
+  S.slot = m.dataset.s; reset(); renderTypes(); renderView();
+  $('formview').scrollIntoView({block: 'nearest'}); $('fn').focus({preventScroll: true});
+});
+$('back').addEventListener('click', () => { S.slot = null; reset(); renderTypes(); renderView(); renderCal(); });
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  const miss = [['fn', 'your name'], ['fe', 'your email'], ...(S.type === 'phone' ? [['fp', 'a phone number']] : []), ['fc', 'company or role'], ['ft', 'what you would like to cover']].filter(([id]) => !v(id)).map(x => x[1]);
+  const badMail = v('fe') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('fe'));
+  if (miss.length || badMail) { $('err').hidden = false; $('err').textContent = miss.length ? `Please add ${miss.join(', ')}.` : 'That email address doesn’t look right.'; return; }
+  $('err').hidden = true;
+  const t = D.types[S.type];
+  const subject = `${D.subject_tag} ${t.label} · ${fmt(S.slot, {weekday: 'short', month: 'short', day: 'numeric'}, ET)}, ${fmt(S.slot, {hour: 'numeric', minute: '2-digit'}, ET)} ET · ${v('fn')}`;
+  const body = [`Hi Liam, I'd like to book this time.`, '', `Meeting: ${t.label} (${t.minutes} min)`, `When: ${whenText(S.slot)}`, `Name: ${v('fn')}`, `Email: ${v('fe')}`,
+    ...(S.type === 'phone' ? [`Phone: ${v('fp')}`] : []), `Company or role: ${v('fc')}`, `Topic: ${v('ft')}`, '', `Slot ID: ${S.type}|${S.slot}`].join('\n');
+  if (v('fw')) { showDone(t); return; }
+  const go = $('go'); go.disabled = true; go.textContent = 'Sending…';
+  const payload = {type: S.type, start: S.slot, when: whenText(S.slot), name: v('fn'), email: v('fe'), phone: S.type === 'phone' ? v('fp') : '', company: v('fc'), topic: v('ft'), website: v('fw')};
+  let sent = false;
+  try {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 15000);
+    const r = await fetch(SEND_URL, {method: 'POST', body: JSON.stringify(payload), signal: ctl.signal});
+    clearTimeout(tm);
+    const j = await r.json(); sent = !!j.ok;
+    if (j && j.error === 'taken') { go.disabled = false; go.textContent = 'Request this time'; $('err').hidden = false; $('err').textContent = 'Sorry, that time was just taken. Tap “Change time” to pick another.'; return; }
+  } catch (err) { sent = false; }
+  go.disabled = false; go.textContent = 'Request this time';
+  if (sent) { showDone(t); return; }
+  $('msg').textContent = `To: ${D.request_email}\nSubject: ${subject}\n\n${body}`;
+  const to = encodeURIComponent(D.request_email), su = encodeURIComponent(subject), bo = encodeURIComponent(body);
+  const dom = (v('fe').split('@')[1] || '').toLowerCase();
+  const msLive = /^(outlook|hotmail|live|msn)\./.test(dom);
+  const guess = /^(gmail|googlemail)\./.test(dom) ? 'gmail' : msLive ? 'outlook' : /^(yahoo|ymail)\./.test(dom) ? 'yahoo' : 'gmail';
+  const opts = [
+    ['gmail', 'Gmail', `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${bo}`],
+    ['outlook', 'Outlook', `${msLive ? 'https://outlook.live.com/mail/0' : 'https://outlook.office.com/mail'}/deeplink/compose?to=${to}&subject=${su}&body=${bo}`],
+    ...(guess === 'yahoo' ? [['yahoo', 'Yahoo Mail', `https://compose.mail.yahoo.com/?to=${to}&subject=${su}&body=${bo}`]] : []),
+    ['app', 'Mail app', `mailto:${D.request_email}?subject=${su}&body=${bo}`]
+  ].sort((x, y) => (y[0] === guess) - (x[0] === guess));
+  $('sends').innerHTML = opts.map(([k, n, href]) => `<a class="sb${k === guess ? ' pri' : ''}" href="${esc(href)}" ${k === 'app' ? 'target="_top"' : 'target="_blank" rel="noopener"'}>${I.mail}${esc(n)}</a>`).join('');
+  $('f').hidden = true; $('back').hidden = true; $('after').hidden = false;
+  $('after').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+});
+
+$('again').addEventListener('click', () => { $('done').hidden = true; $('dethead').hidden = false; $('f').reset(); reset(); S.slot = null; renderTypes(); renderView(); renderCal(); });
+$('edit').addEventListener('click', () => { reset(); $('fn').focus(); });
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('msg').textContent); $('copy').textContent = 'Copied'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($('msg')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copy').textContent = 'Selected, press Ctrl or Cmd + C'; }
+  setTimeout(() => { $('copy').textContent = 'Copy request'; }, 2500);
+});
+
+addEventListener('hashchange', route);
+route();
+}
+
+/* load open times from Liam's script, then start */
+const DATA_URL = 'https://script.google.com/macros/s/AKfycbz0mb8IHbjmk5zIaDjLPmQd0djb_59rYbc4WEE_QRV_tpYzNT7A6pcyB12NzG4oSjUt/exec';
+(async () => {
+  try {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 15000);
+    const r = await fetch(DATA_URL + '?data=1', {signal: ctl.signal});
+    clearTimeout(tm);
+    const d = await r.json();
+    if (!d || !d.slots || !d.types || !d.profile) throw new Error('bad data');
+    boot(d);
+  } catch (e) {
+    if (window.MEET_SAMPLE && location.hostname !== 'liamsoper.com') { $('note').hidden = false; $('note').textContent = 'Preview: showing sample open times. Requests from this preview are not sent.'; boot(window.MEET_SAMPLE); return; }
+    $('types').innerHTML = '';
+    $('cal').innerHTML = '<p class="empty">Open times didn’t load. Refresh the page, or email Liam at <a href="mailto:liamsoper@gmail.com">liamsoper@gmail.com</a>.</p>';
+  }
+})();
+}
+</script>
+</body>
+</html>
