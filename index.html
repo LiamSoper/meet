@@ -363,7 +363,7 @@ const KIND = {
   video: {n: 'Video', tip: 'A Google Meet call. The link comes with your invite.', st: 'Booked instantly.'},
   phone: {n: 'Phone', tip: 'Liam calls you, at the number you give.', st: 'Booked instantly.'},
   coffee: {n: 'Coffee', tip: 'In person, around Boston. Say what area works for you, and settle the exact spot after Liam confirms.', st: 'Liam confirms first.'},
-  screen: {n: 'Recruiter or interview screen', tip: 'By phone or video.', st: 'Liam confirms first.'}
+  screen: {n: 'Intro call', full: 'Intro call', tip: 'By phone or video.', st: 'Liam confirms first.'}
 };
 const PLACE = {liam: {n: 'Near Liam', l: 'Any spot in mind? (optional)', p: "A cafe you like around Allston or Brighton", w: 'near Liam'},
   half: {n: 'Halfway', l: 'Where are you coming from?', p: 'Neighborhood or T stop', w: 'halfway'},
@@ -388,7 +388,7 @@ function slide(el) {
   t.style.width = b.offsetWidth + 'px'; t.style.transform = `translateX(${b.offsetLeft}px)`;
   if (!el.classList.contains('rdy')) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('rdy')));
 }
-const types = () => Object.entries(D.types).filter(([, t]) => t.link === S.link);
+const types = () => Object.entries(D.types).filter(([, t]) => (t.link === 'networking') === (S.link === 'networking'));
 const todayKey = () => dayKey(new Date().toISOString());
 
 function grouped() {
@@ -418,7 +418,7 @@ function renderTypes() {
     const t = D.types[S.type];
     c.hidden = false;
     c.innerHTML = `<div>${I.cal}<b>${esc(fmt(S.slot, {weekday: 'long', month: 'long', day: 'numeric'}))}</b></div>
-      <div>${I.clock}${esc(tfmt(S.slot))} to ${esc(tfmt(new Date(new Date(S.slot).getTime() + S.len * 6e4).toISOString()))}, ${esc(t.label.toLowerCase())}</div>`;
+      <div>${I.clock}${esc(tfmt(S.slot))} to ${esc(tfmt(new Date(new Date(S.slot).getTime() + S.len * 6e4).toISOString()))}, ${esc((KIND[S.type].full || t.label).toLowerCase())}</div>`;
   } else c.hidden = true;
 }
 
@@ -480,7 +480,7 @@ $('place').addEventListener('click', e => { const b = e.target.closest('button')
 function render() { renderTypes(); renderCal(); renderView(); }
 
 function route() {
-  S.link = location.hash === '#recruiter' ? 'recruiter' : 'networking';
+  S.link = location.hash === '#intro' ? 'intro' : 'networking';
   const ts = types();
   S.type = ts[0][0]; S.len = D.types[S.type].minutes; S.month = null; S.day = null; S.slot = null;
   $('after').hidden = true; $('done').hidden = true; $('f').hidden = false; $('back').hidden = false;
@@ -537,8 +537,8 @@ $('f').addEventListener('submit', async e => {
   if (miss.length || badMail) { $('err').hidden = false; $('err').textContent = miss.length ? `Please add ${miss.join(', ')}.` : 'That email address doesn’t look right.'; return; }
   $('err').hidden = true;
   const t = D.types[S.type];
-  const subject = `${D.subject_tag} ${t.label} · ${fmt(S.slot, {weekday: 'short', month: 'short', day: 'numeric'}, ET)}, ${fmt(S.slot, {hour: 'numeric', minute: '2-digit'}, ET)} ET · ${v('fn')}`;
-  const body = [`Hi Liam, I'd like to book this time.`, '', `Meeting: ${t.label} (${S.len} min)`, `When: ${whenText(S.slot)}`, `Name: ${v('fn')}`, `Email: ${v('fe')}`,
+  const subject = `${D.subject_tag} ${KIND[S.type].full || t.label} · ${fmt(S.slot, {weekday: 'short', month: 'short', day: 'numeric'}, ET)}, ${fmt(S.slot, {hour: 'numeric', minute: '2-digit'}, ET)} ET · ${v('fn')}`;
+  const body = [`Hi Liam, I'd like to book this time.`, '', `Meeting: ${KIND[S.type].full || t.label} (${S.len} min)`, `When: ${whenText(S.slot)}`, `Name: ${v('fn')}`, `Email: ${v('fe')}`,
     ...(S.type === 'phone' ? [`Phone: ${v('fp')}`] : []), `Company or role: ${v('fc')}`, `Topic: ${v('ft')}${S.type === 'coffee' ? ` (Where: ${[PLACE[S.place].w, v('fa')].filter(Boolean).join(', ')})` : ''}`, '', `Slot ID: ${S.type}|${S.slot}`].join('\n');
   if (v('fw')) { showDone(t, t.confirm === 'auto'); return; }
   const go = $('go'); go.disabled = true; go.textContent = t.confirm === 'auto' ? 'Booking…' : 'Sending…';
