@@ -423,7 +423,7 @@ function renderTypes() {
 function renderCal() {
   const g = grouped();
   if (!S.type) { $('cal').innerHTML = '<p class="empty">Choose a meeting type to see open times.</p>'; $('times').innerHTML = ''; return; }
-  if (!g.size) { $('cal').innerHTML = `<p class="empty">${lens(S.type).length > 1 ? 'Nothing open at this length in the next three weeks. Try a shorter one, or email' : 'Nothing open for this in the next three weeks. Email'} Liam at ${esc(D.request_email)} and he'll find a time.</p>`; $('times').innerHTML = ''; return; }
+  if (!g.size) { $('cal').innerHTML = `<p class="empty">${lens(S.type).length > 1 ? 'Nothing open at this length in the next month. Try a shorter one, or email' : 'Nothing open for this in the next month. Email'} Liam at ${esc(D.request_email)} and he'll find a time.</p>`; $('times').innerHTML = ''; return; }
   const keys = [...g.keys()].sort();
   const months = [...new Set(keys.map(k => k.slice(0, 7)))];
   if (!S.day || !g.has(S.day)) S.day = keys[0];
