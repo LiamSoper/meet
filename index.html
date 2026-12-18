@@ -486,7 +486,7 @@ $('f').addEventListener('submit', async e => {
   const payload = {type: S.type, minutes: S.len, ...(S.type === 'coffee' ? {place: S.place, area: v('fa')} : {}), start: S.slot, when: whenText(S.slot), name: v('fn'), email: v('fe'), phone: S.type === 'phone' ? v('fp') : '', company: v('fc'), topic: v('ft'), website: v('fw')};
   let sent = false, booked = false;
   for (let attempt = 0; attempt < 2 && !sent; attempt++) try { /* a second try is safe: the script never books the same person twice */
-    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 75000);
     const r = await fetch(SEND_URL, {method: 'POST', body: JSON.stringify(payload), signal: ctl.signal});
     clearTimeout(tm);
     const j = await r.json(); sent = !!j.ok; booked = !!j.booked;
@@ -527,13 +527,20 @@ route();
 const DATA_URL = 'https://script.google.com/macros/s/AKfycbz0mb8IHbjmk5zIaDjLPmQd0djb_59rYbc4WEE_QRV_tpYzNT7A6pcyB12NzG4oSjUt/exec';
 (async () => {
   try {
-    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 15000);
-    const r = await fetch(DATA_URL + '?data=1', {signal: ctl.signal});
-    clearTimeout(tm);
-    const d = await r.json();
-    if (!d || !d.slots || !d.types || !d.profile) throw new Error('bad data');
+    let d = null;
+    const slow = setTimeout(() => { $('upd').textContent = 'Checking Liam\u2019s calendar. This can take a few more seconds.'; }, 4000);
+    for (let attempt = 0; attempt < 2 && !d; attempt++) try {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 45000);
+      const r = await fetch(DATA_URL + '?data=1', {signal: ctl.signal});
+      clearTimeout(tm);
+      const j = await r.json();
+      if (j && j.slots && j.types && j.profile) d = j;
+    } catch (x) { if (window.MEET_SAMPLE) break; }
+    clearTimeout(slow);
+    if (!d) throw new Error('no data');
     boot(d);
   } catch (e) {
+    $('upd').textContent = '';
     if (window.MEET_SAMPLE && location.hostname !== 'liamsoper.com') { $('note').hidden = false; $('note').textContent = 'Preview: showing sample open times. Requests from this preview are not sent.'; boot(window.MEET_SAMPLE); return; }
     $('opts').hidden = true;
     $('cal').innerHTML = '<p class="empty">Open times didn’t load. Refresh the page, or email Liam at <a href="mailto:liamsoper@gmail.com">liamsoper@gmail.com</a>.</p>';
