@@ -209,6 +209,18 @@ footer{padding:20px 0 40px;color:var(--mut);font-size:13px;display:flex;flex-wra
 footer a{color:var(--mut)}
 .note{font-size:13px;color:var(--orange);margin:0 0 12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* note to Liam: glitches and ideas */
+.tell{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin:22px 0 0;color:var(--mut);font-size:14px}
+.tell .btn2{min-height:44px;background:var(--card)}.tell .btn2:hover{border-color:var(--hi)}
+#tdlg{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:24px;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 30px 80px -20px rgb(0 0 0/.5)}
+#tdlg::backdrop{background:rgb(10 14 24/.5)}
+#tdlg form{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}#tdlg h3{margin:0;padding-right:40px;font-size:19px;line-height:1.3}
+#tdlg .go{justify-self:start;padding:0 26px}
+.topts{display:flex;flex-wrap:wrap;gap:8px}.topts button{min-height:44px;padding:0 15px;border:1px solid var(--line2);border-radius:999px;background:none;font-weight:600;font-size:14px;cursor:pointer}
+.topts button[aria-pressed=true]{background:var(--hi);color:var(--onhi);border-color:var(--hi)}
+.tx{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:var(--mut)}
+.terr{margin:0;color:var(--orange);font-weight:600;font-size:14px}.tok{margin:0;padding-right:44px;font-weight:600;font-size:16px}
+.thp{position:absolute;left:-9999px}
 </style>
 </head>
 <body>
@@ -278,6 +290,16 @@ footer a{color:var(--mut)}
     </div>
   </section>
 </main>
+
+<div class="tell"><span>Found a glitch, or have a better idea?</span><button class="btn2" id="tell" type="button">Tell me</button></div>
+<dialog id="tdlg" aria-labelledby="tdh"><button class="tx" id="tx" type="button" aria-label="Close">&times;</button>
+<form id="tform" novalidate><h3 id="tdh">Help me make this better</h3>
+<div class="topts" role="group" aria-label="What kind of note is it?"><button type="button" data-v="Something broke" aria-pressed="false">Something broke</button><button type="button" data-v="It confused me" aria-pressed="false">It confused me</button><button type="button" data-v="Better idea" aria-pressed="false">I have a better idea</button></div>
+<label>What happened, or what would you change?<textarea name="message"></textarea></label>
+<label>Your email, if you want a reply<input name="email" type="email" autocomplete="email"></label>
+<label class="thp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<p class="terr" id="terr" role="alert" hidden></p>
+<button class="go" type="submit">Send</button></form></dialog>
 
 <footer><span id="upd"></span><span>Times disappear once they're taken. <a href="../">liamsoper.com</a></span></footer>
 </div>
@@ -583,6 +605,29 @@ route();
 }
 
 /* load open times from Liam's script, then start */
+/* "Tell me" box: same form endpoint as the rest of liamsoper.com */
+{
+  const dl = $('tdlg'), tf = $('tform'), blank = tf.innerHTML; let kind = '';
+  $('tell').addEventListener('click', () => { if (tf.dataset.sent) { tf.innerHTML = blank; delete tf.dataset.sent; kind = ''; } dl.showModal(); });
+  $('tx').addEventListener('click', () => dl.close());
+  dl.addEventListener('click', e => { if (e.target === dl) dl.close(); });
+  tf.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; kind = b.dataset.v; tf.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  tf.addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = n => tf.querySelector(`[name=${n}]`).value.trim(), er = tf.querySelector('.terr'), go = tf.querySelector('.go');
+    if (!v('message')) { er.hidden = false; er.textContent = 'Add a line about it first.'; tf.querySelector('textarea').focus(); return; }
+    er.hidden = true; go.disabled = true; go.textContent = 'Sending\u2026';
+    let ok = false;
+    try {
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 30000);
+      const r = await fetch(DATA_URL, {method: 'POST', signal: ctl.signal, body: JSON.stringify({kind: 'feedback', form: 'booking', page: '/meet/', answer: kind, message: v('message'), email: v('email'), website: v('website')})});
+      clearTimeout(tm); ok = !!(await r.json()).ok;
+    } catch (x) {}
+    if (ok) { tf.dataset.sent = 1; tf.innerHTML = '<p class="tok" role="status">Got it, thank you. I read every one of these.</p>'; }
+    else { go.disabled = false; go.textContent = 'Send'; er.hidden = false; er.innerHTML = 'That didn\u2019t send. Email me at <a href="mailto:liamsoper@gmail.com">liamsoper@gmail.com</a> instead.'; }
+  });
+}
+
 const DATA_URL = 'https://script.google.com/macros/s/AKfycbz0mb8IHbjmk5zIaDjLPmQd0djb_59rYbc4WEE_QRV_tpYzNT7A6pcyB12NzG4oSjUt/exec';
 (async () => {
   try {
