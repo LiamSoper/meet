@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Book time with Liam Soper</title>
-<meta name="claude:search" content="Booking page for a video chat, phone call or coffee: pick a meeting type, a day on a month calendar and a time, then send a request in one click. Dark scheduling-app look with a light mode and a 12 or 24 hour clock switch.">
+<meta name="claude:search" content="Booking page for a video chat, phone call or coffee: pick a meeting type, a day on a month calendar and a time, then book it in one click. Clean scheduling-app look, light by default with a dark mode and a 12 or 24 hour clock switch and a time zone picker.">
 <meta name="description" content="Pick a time for a video chat, phone call or coffee with Liam Soper in Boston.">
 <meta property="og:title" content="Book time with Liam Soper">
 <meta property="og:description" content="Pick a time for a video chat, phone call or coffee.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://liamsoper.com/assets/og.jpg">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#f4f4f5">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<script>try{if(localStorage.getItem("meet-mode")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+<script>{let m=null;try{m=localStorage.getItem("meet-mode")}catch(e){}if(m!=="dark")document.documentElement.classList.add("light")}</script>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,8 +24,8 @@
    COLOUR  near-black with grey cards and white selections; blue = instant, orange = Liam confirms
    TYPE    Inter 800 for headings, Inter for the rest
    LAYOUT  laptop: three columns in one card; phone: one stacked column */
-:root{color-scheme:dark;--bg:#0b0b0c;--card:#141416;--ink:#f4f4f5;--mut:#a1a1aa;--line:#27272a;--line2:#3f3f46;--sur:#1c1c1f;--hi:#ffffff;--onhi:#0b0b0c;--open:#26262a;--blue:#8ab4ff;--blue2:#16233d;--orange:#ffb066;--orange2:#33220f;--shadow:0 0 0 1px rgb(255 255 255/.02),0 30px 60px -30px rgb(0 0 0/.8)}
-:root.light{color-scheme:light;--bg:#f4f4f5;--card:#ffffff;--ink:#0b0b0c;--mut:#5f5f69;--line:#e4e4e7;--line2:#d4d4d8;--sur:#f4f4f5;--hi:#0b0b0c;--onhi:#ffffff;--open:#ececef;--blue:#0a5cff;--blue2:#e9f0ff;--orange:#a24a06;--orange2:#fdf0e3;--shadow:0 1px 2px rgb(0 0 0/.04),0 30px 60px -30px rgb(0 0 0/.25)}
+:root{color-scheme:dark;--bg:#0b0b0c;--card:#141416;--ink:#f4f4f5;--mut:#a1a1aa;--line:#27272a;--line2:#3f3f46;--sur:#1c1c1f;--hi:#ffffff;--onhi:#0b0b0c;--open:#26262a;--blue:#8ab4ff;--blue2:#16233d;--orange:#ffb066;--orange2:#33220f;--thumb:#3a3a41;--shadow:0 0 0 1px rgb(255 255 255/.02),0 30px 60px -30px rgb(0 0 0/.8)}
+:root.light{color-scheme:light;--bg:#f4f4f5;--card:#ffffff;--ink:#0b0b0c;--mut:#5f5f69;--line:#e4e4e7;--line2:#d4d4d8;--sur:#f4f4f5;--hi:#0b0b0c;--onhi:#ffffff;--open:#ececef;--blue:#0a5cff;--blue2:#e9f0ff;--orange:#a24a06;--orange2:#fdf0e3;--thumb:#ffffff;--shadow:0 1px 2px rgb(0 0 0/.04),0 30px 60px -30px rgb(0 0 0/.25)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;min-height:100vh}
@@ -41,7 +41,7 @@ svg{flex:none}
 .icn{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center}
 .icn svg{width:18px;height:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;margin-top:clamp(8px,4vh,40px)}
-@media(min-width:880px){.card{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.left{border-right:1px solid var(--line)}}
+@media(min-width:880px){.card{grid-template-columns:minmax(0,320px) minmax(0,1fr)}.left{border-right:1px solid var(--line)}}
 @media(max-width:879px){.left{border-bottom:1px solid var(--line)}}
 .left,.right{padding:clamp(20px,2.6vw,28px)}
 .who{display:flex;align-items:center;gap:12px;margin-bottom:18px}
@@ -50,18 +50,38 @@ svg{flex:none}
 .who a{color:var(--mut);font-size:13px;text-decoration:none}
 .who a:hover{color:var(--ink)}
 h1{font-weight:800;font-size:clamp(24px,2.6vw,28px);line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
-.intro{margin:0;color:var(--mut)}
-.lab{font-size:13px;font-weight:600;color:var(--mut);margin:22px 0 10px}
-.types{display:grid;gap:8px}
-.ty{position:relative;display:grid;gap:3px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sur);transition:border-color .15s}
-.ty:hover{border-color:var(--line2)}
-.ty[aria-pressed=true]{border-color:var(--hi);box-shadow:inset 0 0 0 1px var(--hi)}
-.ty b{font-size:15px;font-weight:700}
-.ty .bl{color:var(--mut);font-size:13px;display:flex;align-items:center;gap:6px}
-.badge{justify-self:start;margin-top:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;display:inline-flex;gap:5px;align-items:center}
-.badge svg{width:12px;height:12px}
-.badge.auto{color:var(--blue);background:var(--blue2)}
-.badge.appr{color:var(--orange);background:var(--orange2)}
+.intro{margin:0;text-wrap:balance;color:var(--mut)}
+.opts{display:grid;gap:12px;margin-top:22px}
+.or{display:flex;align-items:center;gap:10px}
+.or>svg{width:16px;height:16px;color:var(--mut)}
+.sg{position:relative;display:inline-flex;padding:3px;border-radius:12px;background:var(--sur);border:1px solid var(--line)}
+.sg.wide{display:flex}
+.sg.wide button{flex:1 1 0}
+.sg .tb{position:absolute;left:0;top:3px;bottom:3px;border-radius:9px;background:var(--thumb);box-shadow:0 1px 2px rgb(0 0 0/.14),0 0 0 1px rgb(0 0 0/.06)}
+.sg.rdy .tb{transition:transform .28s cubic-bezier(.3,.8,.3,1),width .28s cubic-bezier(.3,.8,.3,1)}
+.sg button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;color:var(--mut);font-size:14px;font-weight:600;line-height:1.2;min-height:36px;padding:0 13px;border-radius:9px;white-space:nowrap;transition:color .15s}
+.sg.wide button{padding:0 6px}
+.sg button:hover,.sg button[aria-pressed=true]{color:var(--ink)}
+.sg button svg{width:16px;height:16px}
+@media(pointer:coarse){.sg button{min-height:42px}}
+.tip{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 9px);padding:9px 12px;border-radius:10px;background:var(--hi);color:var(--onhi);font-size:13px;line-height:1.4;font-weight:500;pointer-events:none;opacity:0;transform:translateY(-3px);transition:opacity .14s,transform .14s}
+.ty::after{content:"";position:absolute;z-index:6;left:50%;top:calc(100% + 8px);width:10px;height:10px;margin-left:-5px;background:var(--hi);transform:rotate(45deg);border-radius:2px;opacity:0;transition:opacity .14s;pointer-events:none}
+.tip.on{opacity:1;transform:none}
+.ty.tipon::after{opacity:1}
+.st{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:13px;line-height:1.45;color:var(--mut)}
+.st svg{width:14px;height:14px;margin-top:2.5px}
+.st b{font-weight:600}
+.st.auto svg,.st.auto b{color:var(--blue)}
+.st.appr svg,.st.appr b{color:var(--orange)}
+@media(hover:hover){.st .more{display:none}}
+.tzb{position:relative;display:flex;align-items:center;gap:10px;min-height:36px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.tzb svg{width:16px;height:16px;color:var(--mut)}
+.tzb svg.dn{width:14px;height:14px;margin-left:-4px}
+.tzb:hover svg.dn{color:var(--ink)}
+.tzb:focus-within{outline:2px solid var(--hi);outline-offset:2px}
+.tzb select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer;color:#0b0b0c;background:#fff}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:12px}
+legend{font-weight:600;font-size:14px;padding:0;margin-bottom:6px}
 .chosen{margin-top:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);display:grid;gap:6px;font-size:14px}
 .chosen div{display:flex;gap:8px;align-items:center}
 .chosen svg{width:16px;height:16px;color:var(--mut)}
@@ -123,7 +143,7 @@ textarea{min-height:100px;resize:vertical}
 .after pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);padding:12px;border-radius:8px;font:12px/1.5 ui-monospace,Menlo,monospace;margin:8px 0 10px;color:var(--ink)}
 .btn2{min-height:42px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;background:none;color:var(--ink);font-weight:600}
 .sk{background:linear-gradient(90deg,var(--sur) 25%,var(--open) 50%,var(--sur) 75%);background-size:200% 100%;animation:sh 1.3s ease-in-out infinite;border-radius:12px}
-.skc{height:84px}.skt{height:22px;width:40%;margin-bottom:16px}
+.skt{height:22px;width:40%;margin-bottom:16px}
 .skg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.skd{aspect-ratio:1;max-width:64px;border-radius:10px}
 @keyframes sh{0%{background-position:100% 0}100%{background-position:-100% 0}}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -142,8 +162,12 @@ footer a{color:var(--mut)}
     <div class="who"><img src="../assets/img/liam-avatar.jpg" alt="Liam Soper" width="48" height="48"><div><b id="name">Liam Soper</b><a id="li" href="https://www.linkedin.com/in/liam-soper/" rel="noopener">LinkedIn</a></div></div>
     <h1>Book time with Liam</h1>
     <p class="intro" id="intro">Happy to talk product, startups and AI.</p>
-    <p class="lab" id="typelab">Meeting type</p>
-    <div class="types" id="types" role="group" aria-labelledby="typelab"><div class="sk skc"></div><div class="sk skc"></div><div class="sk skc"></div></div>
+    <div class="opts" id="opts">
+      <div class="or"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div class="sg" id="lens" role="group" aria-label="Length"><div class="sk" style="width:150px;height:36px"></div></div></div>
+      <div class="sg wide" id="types" role="group" aria-label="Meeting type"><div class="sk" style="flex:1;height:36px"></div></div>
+      <p class="st" id="st" aria-live="polite"></p>
+      <label class="tzb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span id="tzn">Time zone</span><svg class="dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="tz" aria-label="Time zone"></select></label>
+    </div>
     <div class="chosen" id="chosen" hidden></div>
   </aside>
 
@@ -165,6 +189,12 @@ footer a{color:var(--mut)}
         <label id="phw" hidden>Your phone number<input id="fp" name="fp" type="tel" autocomplete="tel"></label>
         <label id="cow">Company or role<input id="fc" name="fc" autocomplete="organization" required></label>
         <label class="hp" aria-hidden="true">Website<input id="fw" name="website" tabindex="-1" autocomplete="off"></label>
+        <fieldset class="full" id="plw" hidden>
+          <legend>Where works for you?</legend>
+          <div class="sg wide" id="place" role="group" aria-label="Where to meet"></div>
+          <label><span id="arl">Where are you coming from?</span><input id="fa" name="fa" maxlength="150" autocomplete="off"></label>
+          <p class="hint">Add a cafe you like if you have one. You'll settle the exact spot together once Liam confirms.</p>
+        </fieldset>
         <label class="full">What would you like to cover?<textarea id="ft" name="ft" required placeholder="A line or two on what you want to get out of the chat"></textarea></label>
         <p class="err full" id="err" hidden></p>
         <button class="go full" id="go" type="submit">Request this time</button>
@@ -172,7 +202,7 @@ footer a{color:var(--mut)}
       </form>
       <div class="done" id="done" hidden>
         <div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        <h3>Request sent</h3>
+        <h3 id="doneh">Request sent</h3>
         <p id="donemsg"></p>
         <button class="btn2" id="again" type="button">Book another time</button>
       </div>
@@ -198,62 +228,115 @@ footer a{color:var(--mut)}
 {
 const $ = id => document.getElementById(id);
 const TI = {sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>', moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>'};
-/* theme: dark by default; light only if this visitor picks it */
+/* theme: light by default; dark only if this visitor picks it */
 const root = document.documentElement;
 const cur = () => root.classList.contains('light') ? 'light' : 'dark';
-const drawTheme = () => { const c = cur(); $('theme').innerHTML = c === 'dark' ? TI.sun : TI.moon; $('theme').setAttribute('aria-label', c === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); };
+const drawTheme = () => { const c = cur(); document.querySelector('meta[name=theme-color]').content = c === 'dark' ? '#0b0b0c' : '#f4f4f5'; $('theme').innerHTML = c === 'dark' ? TI.sun : TI.moon; $('theme').setAttribute('aria-label', c === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); };
 $('theme').addEventListener('click', () => { root.classList.toggle('light'); try { localStorage.setItem('meet-mode', cur()); } catch (e) {} drawTheme(); });
 drawTheme();
 
 function boot(D) {
 const ET = 'America/New_York';
-const vtz = Intl.DateTimeFormat().resolvedOptions().timeZone || ET;
-const same = vtz === ET;
+const home = Intl.DateTimeFormat().resolvedOptions().timeZone || ET; /* this visitor's own zone: the starting choice */
+let vtz = home, same = vtz === ET;
 let h24 = false; try { h24 = localStorage.getItem('meet-h24') === '1'; } catch (e) {}
-const S = {link: 'networking', type: null, month: null, day: null, slot: null};
-const NOTICE_MS = 2 * 3600e3;
+const S = {link: 'networking', type: null, len: null, place: 'half', month: null, day: null, slot: null};
+const NOTICE_MS = 24 * 3600e3;
 
 const fmt = (iso, opts, tz) => new Intl.DateTimeFormat('en-US', {timeZone: tz || vtz, ...opts}).format(new Date(iso));
-const tfmt = iso => fmt(iso, {hour: 'numeric', minute: '2-digit', hourCycle: h24 ? 'h23' : 'h12'}).toLowerCase().replace(' ', '');
+const tfmt = (iso, tz) => fmt(iso, {hour: 'numeric', minute: '2-digit', hourCycle: h24 ? 'h23' : 'h12'}, tz).toLowerCase().replace(' ', '');
 const dayKey = iso => {
   const p = new Intl.DateTimeFormat('en-CA', {timeZone: vtz, year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date(iso));
   const g = t => p.find(x => x.type === t).value;
   return `${g('year')}-${g('month')}-${g('day')}`;
 };
-const tzName = tz => (new Intl.DateTimeFormat('en-US', {timeZone: tz, timeZoneName: 'short'}).formatToParts(new Date()).find(x => x.type === 'timeZoneName') || {}).value || tz;
+const NAMES = {'America/New_York': 'Eastern Time (Boston)', 'America/Chicago': 'Central Time (Chicago)', 'America/Denver': 'Mountain Time (Denver)', 'America/Los_Angeles': 'Pacific Time (Los Angeles)', 'America/Phoenix': 'Arizona (Phoenix)', 'America/Anchorage': 'Alaska (Anchorage)', 'Pacific/Honolulu': 'Hawaii (Honolulu)', 'America/Sao_Paulo': 'S\u00e3o Paulo', 'Europe/London': 'London', 'Europe/Paris': 'Paris', 'Europe/Istanbul': 'Istanbul', 'Asia/Dubai': 'Dubai', 'Asia/Kolkata': 'India (Kolkata)', 'Asia/Shanghai': 'China (Shanghai)', 'Asia/Tokyo': 'Tokyo', 'Australia/Sydney': 'Sydney'};
+const ALIAS = {'Asia/Calcutta': 'Asia/Kolkata'};
+const city = tz => tz.split('/').pop().replace(/_/g, ' ');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I = {
+  video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 11l6-3.5v9L15 13"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2.2 2A17 17 0 0 1 3 5.200A2 2 0 0 1 5 3z"/></svg>',
+  coffee: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10.500h1.500a2.500 2.500 0 0 1 0 5H17M8 3v2.500M12.500 3v2.500"/></svg>',
   clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   bolt: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
   hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
-  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
   l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
   r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
 };
 
 $('name').textContent = D.profile.name;
 if (/^https:\/\//.test(D.profile.linkedin)) $('li').href = D.profile.linkedin;
-$('upd').textContent = `${same ? 'Eastern Time (Boston).' : `Showing your time zone (${tzName(vtz)}). Liam is in Boston.`} Open times updated ${fmt(D.generated_at, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})}.`;
+const drawUpd = () => $('upd').textContent = `${same ? 'Eastern Time (Boston).' : `Times shown in ${city(vtz)} time. Liam is in Boston.`} Open times updated ${fmt(D.generated_at, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})}.`;
 $('addr').textContent = D.request_email;
 
+/* time zone picker: common zones first, then every zone the browser knows, each with its current time */
+function drawTz() {
+  const nm = ALIAS[vtz] || vtz; $('tzn').textContent = NAMES[nm] || city(nm);
+  const clock = tz => tfmt(new Date().toISOString(), tz);
+  const opt = (tz, n) => `<option value="${esc(tz)}"${tz === vtz ? ' selected' : ''}>${esc(n)}, ${esc(clock(tz))}</option>`;
+  const mine = ALIAS[home] || home, common = Object.keys(NAMES).filter(z => z !== mine);
+  let all = []; try { all = Intl.supportedValuesOf('timeZone').filter(z => z.includes('/') && z !== mine && !NAMES[ALIAS[z] || z]); } catch (e) {}
+  $('tz').innerHTML = `<optgroup label="Yours">${opt(mine, NAMES[mine] || city(mine))}</optgroup><optgroup label="Common">${common.map(z => opt(z, NAMES[z])).join('')}</optgroup>`
+    + (all.length ? `<optgroup label="All time zones">${all.sort((a, b) => city(a).localeCompare(city(b))).map(z => opt(z, city(z))).join('')}</optgroup>` : '');
+}
+$('tz').addEventListener('change', e => {
+  const keep = S.slot || (S.day && (grouped().get(S.day) || [])[0]); /* stay on the same moment, even if it falls on another date there */
+  vtz = e.target.value; same = vtz === ET;
+  S.day = keep ? dayKey(keep) : null; S.month = S.day ? S.day.slice(0, 7) : null;
+  drawTz(); drawUpd(); render();
+});
+
 const SEND_URL = 'https://script.google.com/macros/s/AKfycbz0mb8IHbjmk5zIaDjLPmQd0djb_59rYbc4WEE_QRV_tpYzNT7A6pcyB12NzG4oSjUt/exec';
-function showDone(t) {
+function showDone(t, booked) {
   const em = $('fe').value.trim();
-  $('donemsg').textContent = t.confirm === 'auto'
-    ? `${whenText(S.slot)}. If the time is still free, a calendar invite will reach ${em} within the hour.`
-    : `${whenText(S.slot)}. Liam confirms these himself, usually the same day, and the invite will go to ${em}.`;
+  $('doneh').textContent = booked ? "You're booked" : 'Request sent';
+  $('donemsg').textContent = booked
+    ? `${whenText(S.slot)}. The calendar invite is on its way to ${em}. If you don't see it in a few minutes, check your spam folder.`
+    : `${whenText(S.slot)}. Liam confirms these himself, usually within a day${S.type === 'coffee' ? ", then you'll settle the exact spot together" : ''}. The invite will go to ${em}.`;
   $('f').hidden = true; $('back').hidden = true; $('after').hidden = true; $('done').hidden = false; $('dethead').hidden = true;
   $('done').scrollIntoView({block: 'nearest', behavior: 'smooth'});
 }
+/* what each meeting type shows: pill name, hover text, and the line under the pills */
+const KIND = {
+  video: {n: 'Video', tip: 'A Google Meet call. The link comes with your invite.', st: 'Booked instantly.'},
+  phone: {n: 'Phone', tip: 'Liam calls you, at the number you give.', st: 'Booked instantly.'},
+  coffee: {n: 'Coffee', tip: 'In person, around Boston. Say what area works for you, and settle the exact spot after Liam confirms.', st: 'Liam confirms first.'},
+  screen: {n: 'Recruiter or interview screen', tip: 'By phone or video.', st: 'Liam confirms first.'}
+};
+const PLACE = {liam: {n: 'Near Liam', l: 'Any spot in mind? (optional)', p: "A cafe you like around Allston or Brighton", w: 'near Liam'},
+  half: {n: 'Halfway', l: 'Where are you coming from?', p: 'Neighborhood or T stop', w: 'halfway'},
+  guest: {n: 'Near me', l: 'Your area, or a spot you like', p: 'Neighborhood, T stop or cafe', w: 'near me'}};
+const lens = k => D.types[k].lengths || [D.types[k].minutes];
+const lenName = m => m % 60 ? m + 'm' : m / 60 + 'h';
+/* a row of pills with a highlight that slides to the picked one */
+function drawSeg(el, items, pressed) {
+  const sig = items.map(i => i.k).join();
+  if (el.dataset.sig !== sig) {
+    el.dataset.sig = sig; el.classList.remove('rdy');
+    el.innerHTML = '<span class="tb" aria-hidden="true"></span>' + items.map(i => `<button type="button" class="${i.c || ''}" data-k="${esc(i.k)}"${i.tip ? ` aria-describedby="tip-${esc(i.k)}"` : ''}>${i.i || ''}${esc(i.n)}</button>`).join('')
+      + items.filter(i => i.tip).map(i => `<span class="tip" role="tooltip" id="tip-${esc(i.k)}">${esc(i.tip)}</span>`).join('');
+    if (!el.ro) { el.ro = new ResizeObserver(() => slide(el)); el.ro.observe(el); }
+  }
+  el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === String(pressed)));
+  slide(el);
+}
+function slide(el) {
+  const b = el.querySelector('button[aria-pressed=true]'), t = el.querySelector('.tb');
+  if (!b || !t || !b.offsetWidth) return;
+  t.style.width = b.offsetWidth + 'px'; t.style.transform = `translateX(${b.offsetLeft}px)`;
+  if (!el.classList.contains('rdy')) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('rdy')));
+}
 const types = () => Object.entries(D.types).filter(([, t]) => t.link === S.link);
-const todayKey = dayKey(new Date().toISOString());
+const todayKey = () => dayKey(new Date().toISOString());
 
 function grouped() {
   const out = new Map();
-  for (const d of (D.slots[S.type] || [])) for (const s of d.slots) {
-    if (new Date(s).getTime() < Date.now() + NOTICE_MS) continue; /* at least 2 hours' notice */
+  const key = S.len === D.types[S.type].minutes ? S.type : `${S.type}:${S.len}`;
+  for (const d of (D.slots[key] || [])) for (const s of d.slots) {
+    if (new Date(s).getTime() < Date.now() + NOTICE_MS) continue; /* at least 24 hours' notice; the script checks this too */
     const k = dayKey(s); if (!out.has(k)) out.set(k, []); out.get(k).push(s);
   }
   return out;
@@ -261,29 +344,29 @@ function grouped() {
 
 function whenText(s) {
   const et = `${fmt(s, {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'}, ET)}, ${fmt(s, {hour: 'numeric', minute: '2-digit'}, ET)} ET`;
-  return same ? et : `${et} (${fmt(s, {hour: 'numeric', minute: '2-digit'})} ${tzName(vtz)} your time)`;
+  return same ? et : `${et} (${fmt(s, {weekday: 'short', hour: 'numeric', minute: '2-digit'})} in ${city(vtz)})`;
 }
 
 function renderTypes() {
   const ts = types();
-  $('typelab').textContent = ts.length > 1 ? 'Meeting type' : 'Meeting';
-  $('types').innerHTML = ts.map(([k, t]) => `<button type="button" class="ty" data-k="${esc(k)}" aria-pressed="${S.type === k}">
-    <b>${esc(t.label)}</b><span class="bl">${I.clock}${esc(t.blurb)}</span>
-    <span class="badge ${t.confirm === 'auto' ? 'auto' : 'appr'}">${t.confirm === 'auto' ? I.bolt + 'Instant request' : I.hand + 'Liam confirms'}</span></button>`).join('');
+  drawSeg($('types'), ts.map(([k]) => ({k, c: 'ty', n: KIND[k].n, i: I[k] || I.video, tip: KIND[k].tip})), S.type);
+  drawSeg($('lens'), lens(S.type).map(m => ({k: m, n: lenName(m)})), S.len);
+  const auto = D.types[S.type].confirm === 'auto';
+  $('st').className = 'st ' + (auto ? 'auto' : 'appr');
+  $('st').innerHTML = `${auto ? I.bolt : I.hand}<span><b>${esc(KIND[S.type].st)}</b><span class="more"> ${esc(KIND[S.type].tip)}</span></span>`;
   const c = $('chosen');
   if (S.slot) {
     const t = D.types[S.type];
     c.hidden = false;
     c.innerHTML = `<div>${I.cal}<b>${esc(fmt(S.slot, {weekday: 'long', month: 'long', day: 'numeric'}))}</b></div>
-      <div>${I.clock.replace('width="14" height="14"', '')}${esc(tfmt(S.slot))} to ${esc(tfmt(new Date(new Date(S.slot).getTime() + t.minutes * 6e4).toISOString()))}, ${esc(t.label.toLowerCase())}</div>
-      <div>${I.globe}${esc(same ? 'Eastern Time' : tzName(vtz))}</div>`;
+      <div>${I.clock.replace('width="14" height="14"', '')}${esc(tfmt(S.slot))} to ${esc(tfmt(new Date(new Date(S.slot).getTime() + S.len * 6e4).toISOString()))}, ${esc(t.label.toLowerCase())}</div>`;
   } else c.hidden = true;
 }
 
 function renderCal() {
   const g = grouped();
   if (!S.type) { $('cal').innerHTML = '<p class="empty">Choose a meeting type to see open times.</p>'; $('times').innerHTML = ''; return; }
-  if (!g.size) { $('cal').innerHTML = `<p class="empty">Nothing open for this in the next three weeks. Email Liam at ${esc(D.request_email)} and he'll find a time.</p>`; $('times').innerHTML = ''; return; }
+  if (!g.size) { $('cal').innerHTML = `<p class="empty">${lens(S.type).length > 1 ? 'Nothing open at this length in the next three weeks. Try a shorter one, or email' : 'Nothing open for this in the next three weeks. Email'} Liam at ${esc(D.request_email)} and he'll find a time.</p>`; $('times').innerHTML = ''; return; }
   const keys = [...g.keys()].sort();
   const months = [...new Set(keys.map(k => k.slice(0, 7)))];
   if (!S.day || !g.has(S.day)) S.day = keys[0];
@@ -299,7 +382,7 @@ function renderCal() {
     const k = `${S.month}-${String(d).padStart(2, '0')}`;
     const open = g.has(k);
     const lbl = new Intl.DateTimeFormat('en-US', {weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC'}).format(new Date(Date.UTC(y, m - 1, d)));
-    cells.push(`<button type="button" class="dd${open ? ' open' : ''}${k === todayKey ? ' today' : ''}" data-d="${k}" ${open ? `aria-pressed="${S.day === k}"` : 'disabled'} aria-label="${esc(lbl)}${open ? `, ${g.get(k).length} open` : ', no times'}">${d}</button>`);
+    cells.push(`<button type="button" class="dd${open ? ' open' : ''}${k === todayKey() ? ' today' : ''}" data-d="${k}" ${open ? `aria-pressed="${S.day === k}"` : 'disabled'} aria-label="${esc(lbl)}${open ? `, ${g.get(k).length} open` : ', no times'}">${d}</button>`);
   }
   $('cal').innerHTML = `<div class="mhd"><b>${esc(mname)} <span>${y}</span></b><div class="nav">
     <button type="button" class="nb" data-m="-1" ${mi <= 0 ? 'disabled' : ''} aria-label="Previous month">${I.l}</button>
@@ -313,33 +396,57 @@ function renderCal() {
     : '<p class="empty">Pick a highlighted day.</p>';
 }
 
+const goText = () => D.types[S.type].confirm === 'auto' ? 'Book this time' : 'Request this time';
 function renderView() {
   const form = !!S.slot;
   $('pickview').hidden = form; $('formview').hidden = !form;
   $('phw').hidden = S.type !== 'phone';
   $('cow').classList.toggle('full', S.type !== 'phone');
+  $('plw').hidden = S.type !== 'coffee';
+  if (S.type === 'coffee') drawPlace();
   if (!form) return;
   const t = D.types[S.type];
+  $('go').textContent = goText();
   $('how').textContent = t.confirm === 'auto'
-    ? 'Goes straight to Liam. If the time is still free, your invite arrives within the hour.'
-    : 'Goes straight to Liam. He confirms these himself, usually the same day, and sends the invite.';
+    ? "Your calendar invite goes out as soon as you book."
+    : 'Goes straight to Liam. He confirms these himself, usually within a day, and sends the invite.';
 }
+
+function drawPlace() {
+  drawSeg($('place'), Object.entries(PLACE).map(([k, x]) => ({k, n: x.n})), S.place);
+  $('arl').textContent = PLACE[S.place].l; $('fa').placeholder = PLACE[S.place].p;
+}
+$('place').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.place = b.dataset.k; drawPlace(); } });
 
 function render() { renderTypes(); renderCal(); renderView(); }
 
 function route() {
   S.link = location.hash === '#recruiter' ? 'recruiter' : 'networking';
   const ts = types();
-  S.type = ts.length ? ts[0][0] : null; S.month = null; S.day = null; S.slot = null;
+  S.type = ts[0][0]; S.len = D.types[S.type].minutes; S.month = null; S.day = null; S.slot = null;
   $('after').hidden = true; $('done').hidden = true; $('f').hidden = false; $('back').hidden = false;
   render();
 }
 const reset = () => { $('after').hidden = true; $('done').hidden = true; $('f').hidden = false; $('back').hidden = false; };
 
-$('types').addEventListener('click', e => {
-  const b = e.target.closest('.ty'); if (!b) return;
-  S.type = b.dataset.k; S.month = null; S.day = null; S.slot = null; reset(); render();
-});
+/* switching length or type keeps the day, and the time too when it is still open */
+function swap(type, len) {
+  const fresh = !$('done').hidden;
+  S.type = type; S.len = lens(type).includes(len) ? len : D.types[type].minutes;
+  const g = grouped();
+  if (S.slot && (fresh || !(g.get(dayKey(S.slot)) || []).includes(S.slot))) S.slot = null;
+  if (!g.has(S.day)) { S.day = null; S.month = null; }
+  $('err').hidden = true; $('dethead').hidden = false; reset(); render();
+}
+$('types').addEventListener('click', e => { const b = e.target.closest('.ty'); if (b && b.dataset.k !== S.type) swap(b.dataset.k, S.len); });
+$('lens').addEventListener('click', e => { const b = e.target.closest('button'); if (b && Number(b.dataset.k) !== S.len) swap(S.type, Number(b.dataset.k)); });
+/* descriptions: on hover with a mouse, on focus with a keyboard; touch screens show them under the pills instead */
+const tipFor = b => { $('types').querySelectorAll('.tip').forEach(t => t.classList.toggle('on', !!b && t.id === 'tip-' + b.dataset.k)); $('types').querySelectorAll('.ty').forEach(x => x.classList.toggle('tipon', x === b)); };
+$('types').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') tipFor(e.target.closest('.ty')); });
+$('types').addEventListener('pointerleave', () => tipFor(null));
+$('types').addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) tipFor(e.target.closest('.ty')); });
+$('types').addEventListener('focusout', () => tipFor(null));
+addEventListener('keydown', e => { if (e.key === 'Escape') tipFor(null); });
 $('cal').addEventListener('click', e => {
   const d = e.target.closest('.dd'), n = e.target.closest('.nb');
   if (n && !n.disabled) {
@@ -356,7 +463,7 @@ $('cal').addEventListener('click', e => {
 });
 $('times').addEventListener('click', e => {
   const h = e.target.closest('[data-h]');
-  if (h) { h24 = h.dataset.h === '24'; try { localStorage.setItem('meet-h24', h24 ? '1' : '0'); } catch (x) {} renderCal(); return; }
+  if (h) { h24 = h.dataset.h === '24'; try { localStorage.setItem('meet-h24', h24 ? '1' : '0'); } catch (x) {} drawTz(); renderCal(); return; }
   const m = e.target.closest('.tm'); if (!m) return;
   S.slot = m.dataset.s; reset(); renderTypes(); renderView();
   $('formview').scrollIntoView({block: 'nearest'}); $('fn').focus({preventScroll: true});
@@ -366,27 +473,27 @@ $('back').addEventListener('click', () => { S.slot = null; reset(); renderTypes(
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
   const v = id => $(id).value.trim();
-  const miss = [['fn', 'your name'], ['fe', 'your email'], ...(S.type === 'phone' ? [['fp', 'a phone number']] : []), ['fc', 'company or role'], ['ft', 'what you would like to cover']].filter(([id]) => !v(id)).map(x => x[1]);
+  const miss = [['fn', 'your name'], ['fe', 'your email'], ...(S.type === 'phone' ? [['fp', 'a phone number']] : []), ['fc', 'company or role'], ...(S.type === 'coffee' && S.place !== 'liam' ? [['fa', S.place === 'half' ? "where you're coming from" : 'your area']] : []), ['ft', 'what you would like to cover']].filter(([id]) => !v(id)).map(x => x[1]);
   const badMail = v('fe') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('fe'));
   if (miss.length || badMail) { $('err').hidden = false; $('err').textContent = miss.length ? `Please add ${miss.join(', ')}.` : 'That email address doesn’t look right.'; return; }
   $('err').hidden = true;
   const t = D.types[S.type];
   const subject = `${D.subject_tag} ${t.label} · ${fmt(S.slot, {weekday: 'short', month: 'short', day: 'numeric'}, ET)}, ${fmt(S.slot, {hour: 'numeric', minute: '2-digit'}, ET)} ET · ${v('fn')}`;
-  const body = [`Hi Liam, I'd like to book this time.`, '', `Meeting: ${t.label} (${t.minutes} min)`, `When: ${whenText(S.slot)}`, `Name: ${v('fn')}`, `Email: ${v('fe')}`,
-    ...(S.type === 'phone' ? [`Phone: ${v('fp')}`] : []), `Company or role: ${v('fc')}`, `Topic: ${v('ft')}`, '', `Slot ID: ${S.type}|${S.slot}`].join('\n');
-  if (v('fw')) { showDone(t); return; }
-  const go = $('go'); go.disabled = true; go.textContent = 'Sending…';
-  const payload = {type: S.type, start: S.slot, when: whenText(S.slot), name: v('fn'), email: v('fe'), phone: S.type === 'phone' ? v('fp') : '', company: v('fc'), topic: v('ft'), website: v('fw')};
-  let sent = false;
-  try {
-    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 15000);
+  const body = [`Hi Liam, I'd like to book this time.`, '', `Meeting: ${t.label} (${S.len} min)`, `When: ${whenText(S.slot)}`, `Name: ${v('fn')}`, `Email: ${v('fe')}`,
+    ...(S.type === 'phone' ? [`Phone: ${v('fp')}`] : []), `Company or role: ${v('fc')}`, `Topic: ${v('ft')}${S.type === 'coffee' ? ` (Where: ${[PLACE[S.place].w, v('fa')].filter(Boolean).join(', ')})` : ''}`, '', `Slot ID: ${S.type}|${S.slot}`].join('\n');
+  if (v('fw')) { showDone(t, t.confirm === 'auto'); return; }
+  const go = $('go'); go.disabled = true; go.textContent = t.confirm === 'auto' ? 'Booking…' : 'Sending…';
+  const payload = {type: S.type, minutes: S.len, ...(S.type === 'coffee' ? {place: S.place, area: v('fa')} : {}), start: S.slot, when: whenText(S.slot), name: v('fn'), email: v('fe'), phone: S.type === 'phone' ? v('fp') : '', company: v('fc'), topic: v('ft'), website: v('fw')};
+  let sent = false, booked = false;
+  for (let attempt = 0; attempt < 2 && !sent; attempt++) try { /* a second try is safe: the script never books the same person twice */
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
     const r = await fetch(SEND_URL, {method: 'POST', body: JSON.stringify(payload), signal: ctl.signal});
     clearTimeout(tm);
-    const j = await r.json(); sent = !!j.ok;
-    if (j && j.error === 'taken') { go.disabled = false; go.textContent = 'Request this time'; $('err').hidden = false; $('err').textContent = 'Sorry, that time was just taken. Tap “Change time” to pick another.'; return; }
+    const j = await r.json(); sent = !!j.ok; booked = !!j.booked;
+    if (j && j.error === 'taken') { go.disabled = false; go.textContent = goText(); $('err').hidden = false; $('err').textContent = 'Sorry, that time was just taken. Tap “Change time” to pick another.'; return; }
   } catch (err) { sent = false; }
-  go.disabled = false; go.textContent = 'Request this time';
-  if (sent) { showDone(t); return; }
+  go.disabled = false; go.textContent = goText();
+  if (sent) { showDone(t, booked); return; }
   $('msg').textContent = `To: ${D.request_email}\nSubject: ${subject}\n\n${body}`;
   const to = encodeURIComponent(D.request_email), su = encodeURIComponent(subject), bo = encodeURIComponent(body);
   const dom = (v('fe').split('@')[1] || '').toLowerCase();
@@ -403,7 +510,7 @@ $('f').addEventListener('submit', async e => {
   $('after').scrollIntoView({block: 'nearest', behavior: 'smooth'});
 });
 
-$('again').addEventListener('click', () => { $('done').hidden = true; $('dethead').hidden = false; $('f').reset(); reset(); S.slot = null; renderTypes(); renderView(); renderCal(); });
+$('again').addEventListener('click', () => { $('done').hidden = true; $('dethead').hidden = false; $('f').reset(); S.place = 'half'; reset(); S.slot = null; renderTypes(); renderView(); renderCal(); });
 $('edit').addEventListener('click', () => { reset(); $('fn').focus(); });
 $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('msg').textContent); $('copy').textContent = 'Copied'; }
@@ -412,6 +519,7 @@ $('copy').addEventListener('click', async () => {
 });
 
 addEventListener('hashchange', route);
+drawTz(); drawUpd();
 route();
 }
 
@@ -427,7 +535,7 @@ const DATA_URL = 'https://script.google.com/macros/s/AKfycbz0mb8IHbjmk5zIaDjLPmQ
     boot(d);
   } catch (e) {
     if (window.MEET_SAMPLE && location.hostname !== 'liamsoper.com') { $('note').hidden = false; $('note').textContent = 'Preview: showing sample open times. Requests from this preview are not sent.'; boot(window.MEET_SAMPLE); return; }
-    $('types').innerHTML = '';
+    $('opts').hidden = true;
     $('cal').innerHTML = '<p class="empty">Open times didn’t load. Refresh the page, or email Liam at <a href="mailto:liamsoper@gmail.com">liamsoper@gmail.com</a>.</p>';
   }
 })();
