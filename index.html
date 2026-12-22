@@ -210,6 +210,8 @@ footer a{color:var(--mut)}
 .note{font-size:13px;color:var(--orange);margin:0 0 12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* note to Liam: glitches and ideas */
+.tell .yq{flex:none;width:36px;height:36px;padding:0;border:1px solid var(--line2);border-radius:50%;overflow:hidden;background:var(--sur);cursor:pointer;transition:transform .15s}.tell .yq:hover{transform:rotate(-8deg)}.tell .yq img{width:100%;height:100%;object-fit:cover;object-position:50% 43%}
+
 .tell{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin:22px 0 0;color:var(--mut);font-size:14px}
 .tell .btn2{min-height:44px;background:var(--card)}.tell .btn2:hover{border-color:var(--hi)}
 #tdlg{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:24px;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 30px 80px -20px rgb(0 0 0/.5)}
@@ -291,7 +293,7 @@ footer a{color:var(--mut)}
   </section>
 </main>
 
-<div class="tell"><span>Found a glitch, or have a better idea?</span><button class="btn2" id="tell" type="button">Tell me</button></div>
+<div class="tell"><button class="yq" id="yq" type="button" aria-label="Yumi, Quality Control: share a glitch or idea"><img src="../assets/img/yumi-sticker.webp" alt="" width="34" height="34"></button><span>Yumi runs quality control here. Found a glitch, or have a better idea?</span><button class="btn2" id="tell" type="button">Tell me</button></div>
 <dialog id="tdlg" aria-labelledby="tdh"><button class="tx" id="tx" type="button" aria-label="Close">&times;</button>
 <form id="tform" novalidate><h3 id="tdh">Help me make this better</h3>
 <div class="topts" role="group" aria-label="What kind of note is it?"><button type="button" data-v="Something broke" aria-pressed="false">Something broke</button><button type="button" data-v="It confused me" aria-pressed="false">It confused me</button><button type="button" data-v="Better idea" aria-pressed="false">I have a better idea</button></div>
@@ -607,6 +609,8 @@ route();
 /* load open times from Liam's script, then start */
 /* "Tell me" box: same form endpoint as the rest of liamsoper.com */
 {
+$('yq').addEventListener('click', () => $('tell').click());
+
   const dl = $('tdlg'), tf = $('tform'), blank = tf.innerHTML; let kind = '';
   $('tell').addEventListener('click', () => { if (tf.dataset.sent) { tf.innerHTML = blank; delete tf.dataset.sent; kind = ''; } dl.showModal(); });
   $('tx').addEventListener('click', () => dl.close());
