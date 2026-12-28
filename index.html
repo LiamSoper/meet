@@ -293,6 +293,15 @@ footer a{color:var(--mut)}
 footer{position:relative}
 @media(max-width:760px){footer{padding-bottom:100px}}
 
+/* next available: one tap to the soonest time */
+.nxt{position:relative;flex-wrap:wrap;display:flex;align-items:center;gap:4px 10px;width:100%;min-height:50px;margin:0 0 20px;padding:8px 40px 8px 16px;border:1px solid var(--line2);border-radius:14px;background:none;color:var(--ink);font-size:15px;text-align:left;transition:border-color .15s,background .15s}
+.nxt:hover{border-color:var(--hi);background:var(--sur)}
+.nxt span{color:var(--mut)}.nxt b{font-weight:600}.nxt svg{width:15px;height:15px;position:absolute;right:16px;top:calc(50% - 7.5px)}
+@media(max-width:480px){.nxt{font-size:14px}}
+.dd:has(small){display:grid;place-content:center;line-height:1.1}.dd small{font-size:10px;font-weight:600}
+/* smaller Yumi on tablets and phones, same as the main site */
+@media(max-width:1100px){.yumi{right:12px}.ybtn{width:54px}.zz{bottom:52px}}
+@media(max-width:760px){.yumi{right:8px}.ybtn{width:44px;transform:translateY(12px)}.ybtn:hover,.ybtn:focus-visible,.ybtn[aria-expanded=true]{transform:translateY(4px)}.zz{bottom:42px}}
 </style>
 </head>
 <body>
@@ -394,7 +403,7 @@ const ET = 'America/New_York';
 const home = Intl.DateTimeFormat().resolvedOptions().timeZone || ET; /* this visitor's own zone: the starting choice */
 let vtz = home, same = vtz === ET;
 let h24 = false; try { h24 = localStorage.getItem('meet-h24') === '1'; } catch (e) {}
-const S = {link: 'networking', type: null, len: null, place: 'half', month: null, day: null, slot: null};
+const S = {link: 'networking', type: null, len: null, place: 'half', win: null, day: null, slot: null};
 const NOTICE_MS = 24 * 3600e3;
 
 const fmt = (iso, opts, tz) => new Intl.DateTimeFormat('en-US', {timeZone: tz || vtz, ...opts}).format(new Date(iso));
@@ -440,7 +449,7 @@ function drawTz() {
 $('tz').addEventListener('change', e => {
   const keep = S.slot || (S.day && (grouped().get(S.day) || [])[0]); /* stay on the same moment, even if it falls on another date there */
   vtz = e.target.value; same = vtz === ET;
-  S.day = keep ? dayKey(keep) : null; S.month = S.day ? S.day.slice(0, 7) : null;
+  S.day = keep ? dayKey(keep) : null; S.win = null;
   drawTz(); drawUpd(); render();
 });
 
@@ -518,35 +527,39 @@ function renderTypes() {
   } else c.hidden = true;
 }
 
+/* the calendar rolls: five weeks at a time, starting with this week, never a week that is already over */
+const WIN = 35;
+const addDays = (k, n) => new Date(Date.parse(k + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const weekStart = k => addDays(k, -new Date(k + 'T00:00:00Z').getUTCDay());
+const winOf = k => Math.floor((Date.parse(k + 'T00:00:00Z') - Date.parse(weekStart(todayKey()) + 'T00:00:00Z')) / 864e5 / WIN);
+
 function renderCal() {
   const g = grouped();
   if (!S.type) { $('cal').innerHTML = '<p class="empty">Choose a meeting type to see open times.</p>'; $('times').innerHTML = ''; return; }
   if (!g.size) { $('cal').innerHTML = `<p class="empty">${lens(S.type).length > 1 ? 'Nothing open at this length in the next six months. Try a shorter one, or email' : 'Nothing open for this in the next six months. Email'} Liam at ${esc(D.request_email)} and he'll find a time.</p>`; $('times').innerHTML = ''; return; }
   const keys = [...g.keys()].sort();
-  const months = [...new Set(keys.map(k => k.slice(0, 7)))];
-  if (!S.day || !g.has(S.day)) S.day = keys[0];
-  if (!S.month || !months.includes(S.month)) S.month = S.day.slice(0, 7);
-  const [y, m] = S.month.split('-').map(Number);
-  const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
-  const nd = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const mi = months.indexOf(S.month);
-  const mname = new Intl.DateTimeFormat('en-US', {month: 'long', timeZone: 'UTC'}).format(new Date(Date.UTC(y, m - 1, 1)));
+  if (!S.day || !g.has(S.day)) { S.day = keys[0]; S.win = null; }
+  const wins = [...new Set(keys.map(winOf))];
+  if (S.win === null || !wins.includes(S.win)) S.win = winOf(S.day);
+  const wi = wins.indexOf(S.win), days = Array.from({length: WIN}, (_, n) => addDays(weekStart(todayKey()), S.win * WIN + n));
+  const uf = (k, o) => new Intl.DateTimeFormat('en-US', {timeZone: 'UTC', ...o}).format(new Date(k + 'T00:00:00Z'));
   const cells = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<span class="wd" aria-hidden="true">${d}</span>`);
-  for (let i = 0; i < first; i++) cells.push('<span></span>');
-  for (let d = 1; d <= nd; d++) {
-    const k = `${S.month}-${String(d).padStart(2, '0')}`;
-    const open = g.has(k);
-    const lbl = new Intl.DateTimeFormat('en-US', {weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC'}).format(new Date(Date.UTC(y, m - 1, d)));
-    cells.push(`<button type="button" class="dd${open ? ' open' : ''}${k === todayKey() ? ' today' : ''}" data-d="${k}" ${open ? `aria-pressed="${S.day === k}"` : 'disabled'} aria-label="${esc(lbl)}${open ? `, ${g.get(k).length} open` : ', no times'}">${d}</button>`);
-  }
-  $('cal').innerHTML = `<div class="mhd"><b>${esc(mname)} <span>${y}</span></b><div class="nav">
-    <button type="button" class="nb" data-m="-1" ${mi <= 0 ? 'disabled' : ''} aria-label="Previous month">${I.l}</button>
-    <button type="button" class="nb" data-m="1" ${mi >= months.length - 1 ? 'disabled' : ''} aria-label="Next month">${I.r}</button></div></div>
+  days.forEach((k, n) => {
+    if (k < todayKey()) { cells.push('<span></span>'); return; } /* days that are already gone stay blank */
+    const open = g.has(k), d = Number(k.slice(8));
+    cells.push(`<button type="button" class="dd${open ? ' open' : ''}${k === todayKey() ? ' today' : ''}" data-d="${k}" ${open ? `aria-pressed="${S.day === k}"` : 'disabled'} aria-label="${esc(uf(k, {weekday: 'long', month: 'long', day: 'numeric'}))}${open ? `, ${g.get(k).length} open` : ', no times'}">${d === 1 ? `<small>${uf(k, {month: 'short'})}</small>` : ''}${d}</button>`);
+  });
+  const a = S.win === 0 ? todayKey() : days[0], z = days[WIN - 1], yr = k => k.slice(0, 4);
+  const next = g.get(keys[0])[0];
+  $('cal').innerHTML = `<button type="button" class="nxt" data-next="${esc(next)}"><span>Next available</span><b>${esc(fmt(next, {weekday: 'short', month: 'short', day: 'numeric'}))}, ${esc(tfmt(next))}</b>${I.r}</button>
+    <div class="mhd"><b>${uf(a, {month: 'short', day: 'numeric'})} to ${uf(z, {month: 'short', day: 'numeric'})} <span>${yr(z)}</span></b><div class="nav">
+    <button type="button" class="nb" data-m="-1" ${wi <= 0 ? 'disabled' : ''} aria-label="Earlier weeks">${I.l}</button>
+    <button type="button" class="nb" data-m="1" ${wi >= wins.length - 1 ? 'disabled' : ''} aria-label="Later weeks">${I.r}</button></div></div>
     <div class="grid">${cells.join('')}</div>`;
   const sel = g.get(S.day);
   const head = `<div class="th"><h3>${esc(fmt(sel[0], {weekday: 'short'}))} <span>${esc(fmt(sel[0], {day: 'numeric'}))}</span></h3>
     <div class="seg" role="group" aria-label="Clock"><button type="button" data-h="12" aria-pressed="${!h24}">12h</button><button type="button" data-h="24" aria-pressed="${h24}">24h</button></div></div>`;
-  $('times').innerHTML = S.day.slice(0, 7) === S.month
+  $('times').innerHTML = winOf(S.day) === S.win
     ? `${head}<div class="tl" role="group" aria-label="Times">${sel.map(s => `<button type="button" class="tm" data-s="${esc(s)}">${esc(tfmt(s))}</button>`).join('')}</div>`
     : '<p class="empty">Pick a highlighted day.</p>';
 }
@@ -578,7 +591,7 @@ function render() { renderTypes(); renderCal(); renderView(); }
 function route() {
   S.link = location.hash === '#intro' ? 'intro' : 'networking';
   const ts = types();
-  S.type = ts[0][0]; S.len = D.types[S.type].minutes; S.month = null; S.day = null; S.slot = null;
+  S.type = ts[0][0]; S.len = D.types[S.type].minutes; S.win = null; S.day = null; S.slot = null;
   $('after').hidden = true; $('done').hidden = true; $('f').hidden = false; $('back').hidden = false;
   render();
 }
@@ -590,7 +603,7 @@ function swap(type, len) {
   S.type = type; S.len = lens(type).includes(len) ? len : D.types[type].minutes;
   const g = grouped();
   if (S.slot && (fresh || !(g.get(dayKey(S.slot)) || []).includes(S.slot))) S.slot = null;
-  if (!g.has(S.day)) { S.day = null; S.month = null; }
+  if (!g.has(S.day)) { S.day = null; S.win = null; }
   $('err').hidden = true; $('dethead').hidden = false; reset(); render();
 }
 $('types').addEventListener('click', e => { const b = e.target.closest('.ty'); if (b && b.dataset.k !== S.type) swap(b.dataset.k, S.len); });
@@ -603,12 +616,13 @@ $('types').addEventListener('focusin', e => { if (e.target.matches(':focus-visib
 $('types').addEventListener('focusout', () => tipFor(null));
 addEventListener('keydown', e => { if (e.key === 'Escape') tipFor(null); });
 $('cal').addEventListener('click', e => {
-  const d = e.target.closest('.dd'), n = e.target.closest('.nb');
+  const d = e.target.closest('.dd'), n = e.target.closest('.nb'), nx = e.target.closest('.nxt');
+  if (nx) { S.day = dayKey(nx.dataset.next); S.win = null; renderCal(); pickSlot(nx.dataset.next); return; }
   if (n && !n.disabled) {
     const keys = [...grouped().keys()].sort();
-    const months = [...new Set(keys.map(k => k.slice(0, 7)))];
-    S.month = months[months.indexOf(S.month) + Number(n.dataset.m)];
-    const inM = keys.find(k => k.startsWith(S.month)); if (inM) S.day = inM;
+    const wins = [...new Set(keys.map(winOf))];
+    S.win = wins[wins.indexOf(S.win) + Number(n.dataset.m)];
+    S.day = keys.find(k => winOf(k) === S.win);
     renderCal();
   }
   if (d && !d.disabled) {
@@ -620,9 +634,12 @@ $('times').addEventListener('click', e => {
   const h = e.target.closest('[data-h]');
   if (h) { h24 = h.dataset.h === '24'; try { localStorage.setItem('meet-h24', h24 ? '1' : '0'); } catch (x) {} drawTz(); renderCal(); return; }
   const m = e.target.closest('.tm'); if (!m) return;
-  S.slot = m.dataset.s; reset(); renderTypes(); renderView();
-  $('formview').scrollIntoView({block: 'nearest'}); $('fn').focus({preventScroll: true});
+  pickSlot(m.dataset.s);
 });
+function pickSlot(s) {
+  S.slot = s; reset(); renderTypes(); renderView();
+  $('formview').scrollIntoView({block: 'nearest'}); $('fn').focus({preventScroll: true});
+}
 $('back').addEventListener('click', () => { S.slot = null; reset(); renderTypes(); renderView(); renderCal(); });
 
 $('f').addEventListener('submit', async e => {
