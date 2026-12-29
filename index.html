@@ -26,7 +26,7 @@
    COLOUR  the site's navy and warm white; soft grey = open days, blue dot = instant, orange ring = Liam confirms
    TYPE    Source Serif 4 for the one title, like the rest of liamsoper.com; Inter for everything else
    LAYOUT  laptop: three columns in one card; phone: one stacked column */
-:root{color-scheme:dark;--bg:#0c0f16;--card:#141822;--pane:#171c27;--ink:#f3f5f9;--mut:#a3abbb;--line:#252b38;--line2:#384052;--sur:#0f131c;--hi:#ffffff;--onhi:#0f1729;--open:#292c32;--openh:#383c44;--blue:#8ab4ff;--orange:#ffb066;--thumb:#2a3244;--shadow:0 40px 80px -40px rgb(0 0 0/.9)}
+:root{color-scheme:dark;--bg:#25272b;--card:#32353a;--pane:#2e3136;--ink:#f3f4f5;--mut:#c0c5cb;--line:#50555c;--line2:#686e77;--sur:#25272b;--hi:#ffffff;--onhi:#14171a;--open:#464b52;--openh:#565c65;--blue:#8ccbff;--orange:#ff9a7f;--thumb:#50555c;--shadow:0 40px 80px -40px rgb(0 0 0/.9)}
 :root.light{color-scheme:light;--bg:#f7f7f5;--card:#ffffff;--pane:#fcfcfa;--ink:#0f1729;--mut:#5b6475;--line:#e9e9e4;--line2:#d9dbe0;--sur:#f3f3f1;--hi:#0f1729;--onhi:#ffffff;--open:#efefec;--openh:#e2e2de;--blue:#0a5cff;--orange:#b4530a;--thumb:#ffffff;--shadow:0 1px 2px rgb(15 23 41/.03),0 40px 80px -44px rgb(15 23 41/.28)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -286,9 +286,10 @@ footer a{color:var(--mut)}
 @media(prefers-reduced-motion:reduce){.treats{animation:none}}
 @media print{.treats{display:none}}
 .yumi,.treats{--navy:#0f1729;--serif:"Source Serif 4",Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-:root:not(.light) .yumi,:root:not(.light) .treats{--navy:#f3f5f9}
+:root:not(.light) .yumi,:root:not(.light) .treats{--navy:#f3f4f5}
 :root:not(.light) .ycard{background:var(--card);border-color:var(--line2)}
 :root:not(.light) .zz i{text-shadow:none}
+:root:not(.light) .home img{border-radius:8px;box-shadow:0 0 0 1px rgb(255 255 255/.3)}
 .ycard a{color:var(--blue)}
 footer{position:relative}
 @media(max-width:760px){footer{padding-bottom:100px}}
@@ -394,7 +395,7 @@ const TI = {sun: '<svg aria-hidden="true" viewBox="0 0 256 256" fill="currentCol
 /* theme: light by default; dark only if this visitor picks it */
 const root = document.documentElement;
 const cur = () => root.classList.contains('light') ? 'light' : 'dark';
-const drawTheme = () => { const c = cur(); document.querySelector('meta[name=theme-color]').content = c === 'dark' ? '#0c0f16' : '#f7f7f5'; $('theme').innerHTML = c === 'dark' ? TI.sun : TI.moon; $('theme').setAttribute('aria-label', c === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); };
+const drawTheme = () => { const c = cur(); document.querySelector('meta[name=theme-color]').content = c === 'dark' ? '#1a1c1f' : '#f7f7f5'; $('theme').innerHTML = c === 'dark' ? TI.sun : TI.moon; $('theme').setAttribute('aria-label', c === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); };
 $('theme').addEventListener('click', () => { root.classList.toggle('light'); try { localStorage.setItem('meet-mode', cur()); } catch (e) {} drawTheme(); });
 drawTheme();
 
